@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HavenCity Roleplay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* ---------- Base ---------- */
+  :root{
+    --bg:#1e1e2f;
+    --card:#2c2c4c;
+    --gold:#ffd700;
+    --muted:#aeb0b8;
+    --accent:#ffdd66;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:#f6f6f8;
+    font-family:Inter, Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    transition:background .25s ease, color .25s ease;
+    line-height:1.4;
+  }
+  .container{max-width:1200px;margin:28px auto;padding:0 18px;}
+
+  /* ---------- Header ---------- */
+  header{
+    background:linear-gradient(90deg,#23233f 0%, #2d2c4d 100%);
+    padding:34px 18px;
+    border-bottom:3px solid rgba(255,215,0,0.06);
+    text-align:center;
+    position:relative;
+    box-shadow:0 6px 30px rgba(0,0,0,0.4);
+  }
+  header h1{margin:0;font-size:clamp(18px,2.4vw,34px);color:var(--gold);text-shadow:0 0 18px rgba(255,215,0,0.12);letter-spacing:1px}
+  #modeBtn{
+    position:absolute; right:clamp(10px,2vw,28px); top:clamp(12px,1.5vh,24px);
+    background:var(--gold); color:#111; border:0; padding:clamp(8px,1.2vw,12px) clamp(10px,1.6vw,14px); border-radius:10px;
+    cursor:pointer; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,0.35); font-size:clamp(12px,1.2vw,14px)
+  }
+
+  /* ---------- Logo ---------- */
+  .logo-section{display:flex;gap:18px;align-items:center;justify-content:center;margin:28px 0 18px}
+  .logo{
+    width:170px;max-width:35vw;min-width:84px;height:auto;aspect-ratio:1/1;border-radius:14px;border:4px solid var(--gold);
+    box-shadow:0 0 28px rgba(255,215,0,0.15); overflow:hidden; background:#000;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .logo-cta{max-width:640px;text-align:center;}
+  .logo-cta p{margin:0;color:var(--gold);font-weight:600}
+
+  /* ---------- Grid layout ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr minmax(260px, 380px);
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width:980px){
+    .grid{grid-template-columns:1fr}
+  }
+
+  /* ---------- Left column cards ---------- */
+  .card{
+    background:var(--card); border-radius:12px; padding:clamp(12px,1.6vw,20px); box-shadow:0 8px 28px rgba(0,0,0,0.45);
+    border:1px solid rgba(255,215,0,0.03);
+  }
+
+  /* Server Info */
+  .server-info{ text-align:center; }
+  .server-info h3{margin:0;color:var(--gold);font-size:20px}
+  .server-info small{display:block;color:var(--muted);margin-top:8px}
+  .server-info .btn{margin-top:12px;background:var(--gold);color:#111;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+
+  /* Counters */
+  .counters{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .counter{flex:1 1 120px;background:linear-gradient(180deg, rgba(255,215,0,0.04),transparent);padding:12px;border-radius:10px;text-align:center;min-width:100px}
+  .counter h3{font-size:clamp(20px,3.6vw,30px);margin:0;color:var(--gold)}
+  .counter p{margin:6px 0 0 0;color:var(--muted);font-weight:600}
+
+  /* Leaderboard */
+  .leaderboard h3{color:var(--gold);margin-bottom:12px;text-align:center}
+  .leaderboard-list{list-style:none;padding:0;margin:0}
+  .leaderboard-list li{
+    display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;margin-bottom:8px;
+    background:linear-gradient(90deg,#1f1f3a,#20203d);
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,0.02);
+    color:var(--gold);font-weight:700;gap:8px
+  }
+  .leaderboard-list li .place{font-size:14px;opacity:.9}
+  .leaderboard-list li .name{flex:1;margin-left:12px;color:#fff;text-align:left}
+  .leaderboard .tiny{font-size:13px;color:var(--muted);font-weight:600}
+
+  /* How to play */
+  .guide h3{color:var(--gold);text-align:center;margin-bottom:12px}
+  .guide ol{margin:0;padding-left:18px;color:var(--muted)}
+  .guide li{margin:8px 0}
+
+  /* VIP Section (large full width) */
+  .vip-section h3{color:var(--gold);text-align:center;margin-bottom:14px}
+  /* Make each VIP tier stand alone (full width) */
+  .vip-list{display:grid;grid-template-columns:1fr;gap:12px}
+
+  .vip-tier{
+    background:linear-gradient(180deg, rgba(255,215,0,0.03), rgba(255,215,0,0.01));
+    padding:12px;border-radius:12px;border:1px solid rgba(255,215,0,0.06); position:relative; overflow:hidden;min-height:84px;display:flex;flex-direction:column;justify-content:space-between
+  }
+  .vip-tier h4{margin:0;color:var(--gold);font-size:clamp(14px,1.6vw,18px)}
+  .vip-tier ul{margin:8px 0 0 18px;color:#fff}
+  .vip-tier li{margin:6px 0;font-weight:600;color:var(--muted);font-size:clamp(13px,1.4vw,15px)}
+  .vip-tier .buy{
+    margin-top:12px;background:var(--gold);border:0;padding:10px 12px;border-radius:9px;font-weight:800;cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,0.35);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;display:block;width:100%;text-align:center;
+    position:relative;z-index:0;overflow:visible;
+    /* gentle pulsing glow */
+  animation:glowPulse 2.6s ease-in-out infinite;
+  }
+  .vip-tier .buy:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(255,215,0,0.18)}
+
+  @keyframes glowPulse{
+  0%{box-shadow:0 8px 22px rgba(255,210,0,0.14), 0 0 0px rgba(255,230,100,0)}
+  40%{box-shadow:0 20px 40px rgba(255,210,0,0.22), 0 0 46px rgba(255,230,100,0.12)}
+  100%{box-shadow:0 8px 22px rgba(255,210,0,0.14), 0 0 0px rgba(255,230,100,0)}
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .vip-tier .buy{animation:none;transition:none}
+  }
+
+  /* stronger blurred halo behind button for extra brightness */
+  .vip-tier .buy::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140%;height:120%;border-radius:12px;z-index:-1;
+    background:radial-gradient(circle at center, rgba(255,230,120,0.22), rgba(255,200,0,0.06) 35%, transparent 60%);
+    filter:blur(12px);opacity:0.9;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+  }
+  .vip-tier .buy:hover::after{transform:translate(-50%,-52%) scale(1.02);opacity:1}
+
+  @media (prefers-reduced-motion: reduce){
+    .vip-tier .buy::after{display:none}
+  }
+
+  /* sparkle overlay */
+  .vip-tier::after{
+    content:"";position:absolute;left:-50%;top:-40%;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 40%);transform:rotate(25deg);opacity:0;
+    transition:opacity .35s ease, transform .7s ease;
+  }
+  .vip-tier:hover::after{opacity:1; transform:rotate(320deg);left:-30%}
+
+  /* Right column */
+  .right-col{position:sticky; top:22px}
+  .right-col .card{margin-bottom:16px}
+
+  /* Game download */
+  .download h3{color:var(--gold);text-align:center;margin:0 0 8px}
+  .download p{color:var(--muted);margin:0 0 12px}
+  .download .btn{display:inline-block;background:var(--gold);color:#111;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,0.35);font-size:clamp(13px,1.6vw,15px)}
+
+  /* Posts area (bottom) */
+  .posts-area{margin-top:18px}
+  .message-form{display:flex;flex-direction:column;gap:8px}
+  .message-form textarea{min-height:110px;padding:12px;border-radius:10px;background:#1f2136;border:1px solid rgba(255,255,255,0.02);color:#fff;resize:vertical;font-size:clamp(13px,1.6vw,15px)}
+  .message-row{display:flex;gap:8px;align-items:center}
+  .message-row .vip-checkbox{display:flex;gap:6px;align-items:center;color:var(--muted)}
+  .message-row button{background:var(--gold);border:0;padding:10px 14px;border-radius:10px;color:#111;font-weight:800;cursor:pointer}
+
+  .posts{margin-top:18px}
+  .post{background:linear-gradient(180deg,#23233f,#262642);padding:14px;border-radius:10px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);opacity:0;transform:translateY(18px);animation:postIn .45s forwards}
+  .post .meta{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .post .meta .tag{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);font-weight:700;color:var(--muted)}
+  .post p{margin:0;color:#e9e9ee}
+
+  .vip-post{border:2px solid var(--gold);box-shadow:0 10px 30px rgba(255,215,0,0.08);color:var(--gold);text-shadow:0 0 10px rgba(255,215,0,0.12)}
+
+  @keyframes postIn{to{opacity:1;transform:none}}
+
+  /* Follow section bottom */
+  .follow{display:flex;gap:20px;align-items:center;justify-content:center;margin:26px 0 80px}
+  .follow a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;background:transparent}
+  .follow img{width:46px;height:46px;border-radius:9px;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6))}
+
+  /* small */
+  small.note{display:block;color:var(--muted);margin-top:10px;text-align:center}
+
+  /* responsive tweaks */
+  @media (max-width:520px){
+    header h1{font-size:clamp(16px,4.5vw,22px)}
+    .logo{width:120px;max-width:40vw}
+  .vip-list{gap:10px}
+    .counters{flex-direction:column}
+    .counter{width:100%}
+    .grid{grid-template-columns:1fr}
+    .right-col{position:static}
+    .logo-cta p{font-size:clamp(13px,3.2vw,15px)}
+    /* Make VIP tiers more readable on small screens */
+  /* Force single column stack and remove min-height which caused overflow */
+  .vip-list{grid-template-columns:1fr!important;gap:14px}
+  .vip-tier{padding:12px;border-radius:12px;min-height:unset;box-sizing:border-box}
+  .vip-tier ul{margin-left:10px;padding-right:6px}
+  .vip-tier .buy{display:block;width:100%;padding:12px;margin-top:10px}
+  .vip-section{overflow:hidden}
+
+    /* Ensure social icons are visible and sized for touch */
+    .follow{flex-wrap:wrap;gap:12px;padding:8px}
+    .follow img{width:40px;height:40px}
+    .follow a{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+  }
+
+  /* small tweak: ensure social icons load/display even on constrained layouts */
+  .follow img{display:inline-block;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HavenCity Roleplay</h1>
+  <button id="modeBtn">🌙 Dark Mode</button>
+</header>
+
+<div class="container">
+  <!-- Logo -->
+  <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap">
+    <div class="logo"><img src="https://image2url.com/images/1757860891635-50893d33-210a-4181-b352-0c19977cf464.jpg" alt="HavenCity Logo"></div>
+    <div class="logo-cta">
+      <p>Official HavenCity — join the RP, earn, and flex. Server IP below & VIPs available.</p>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+    <!-- LEFT (main) -->
+    <div>
+      <!-- Server info + counters -->
+      <div class="card server-info">
+        <h3>🌐 Server IP: <span id="serverIP">217.182.175.212:27401</span></h3>
+        <small>Connect with your game client or copy to clipboard</small>
+        <div style="margin-top:12px">
+          <button class="btn" onclick="copyIP()">Copy Server IP</button>
+        </div>
+
+        <div class="counters" style="margin-top:16px">
+          <div class="counter">
+            <h3 id="playersCounter">0</h3>
+            <p>Players Online</p>
+          </div>
+          <div class="counter">
+            <h3 id="vipsCounter">0</h3>
+            <p>Total VIPs</p>
+          </div>
+          <div class="counter">
+            <h3 id="moneyCounter">0</h3>
+            <p>In-Game Cash Distributed</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play -->
+      <div class="card guide" style="margin-top:18px">
+        <h3>🎮 How to Play / Quick Start</h3>
+        <ol>
+          <li>Download the game package from the official group (click "Get the Game").</li>
+          <li>Open your game client and connect to the server IP: <strong>217.182.175.212:27401</strong>.</li>
+          <li>Explore Downtown, join events, and chat in-game. Use /help for commands.</li>
+          <li>Want VIP perks? Click a VIP tier → contact via WhatsApp group to pay and claim.</li>
+          <li>Follow our Discord & TikTok for events, giveaways and announcements.</li>
+        </ol>
+      </div>
+
+      <!-- VIP Section (wide) -->
+      <div class="card vip-section" style="margin-top:18px">
+        <h3>🎉 HAVEN CITY VIP PACKAGES</h3>
+        <div class="vip-list" style="margin-top:12px">
+          <div class="vip-tier">
+            <h4>💎 VIP Tier 1 — ₦1,000</h4>
+            <ul>
+              <li>✨ ₦10M In-Game Cash</li>
+              <li>✨ VIP Chat Access</li>
+              <li>✨ 3 Days VIP Tag</li>
+            </ul>
+            <button class="buy" onclick="openLink('https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji','Tier 1')">Purchase Tier 1</button>
+          </div>
+
+          <div class="vip-tier">
+            <h4>🔮 VIP Tier 2 — ₦2,000</h4>
+            <ul>
+              <li>💰 ₦20M In-Game Cash</li>
+              <li>💠 7 Days VIP Tag</li>
+            </ul>
+            <button class="buy" onclick="openLink('https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji','Tier 2')">Purchase Tier 2</button>
+          </div>
+
+          <div class="vip-tier">
+            <h4>🔥 VIP Tier 3 — ₦4,000</h4>
+            <ul>
+              <li>💰 ₦40M In-Game Cash</li>
+              <li>🚗 1 Car</li>
+              <li>🎶 1 Boombox</li>
+              <li>🥉 14 Days Bronze Tag</li>
+            </ul>
+            <button class="buy" onclick="openLink('https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji','Tier 3')">Purchase Tier 3</button>
+          </div>
+
+          <div class="vip-tier">
+            <h4>🚀 VIP Tier 4 — ₦7,000</h4>
+            <ul>
+              <li>💰 ₦75M In-Game Cash</li>
+              <li>🚘 Exclusive Vehicle</li>
+              <li>🏬 1 Store</li>
+              <li>🎭 Access to /vskin</li>
+            </ul>
+            <button class="buy" onclick="openLink('https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji','Tier 4')">Purchase Tier 4</button>
+          </div>
+
+          <div class="vip-tier">
+            <h4>👑 VIP Tier 5 (ELITE) — ₦10,000</h4>
+            <ul>
+              <li>💰 ₦150M In-Game Cash</li>
+              <li>🏎 Luxury Vehicle</li>
+              <li>🏠 Tier House + Large Garage</li>
+              <li>🛍 Owned Shop + 60 Days Gold VIP Tag</li>
+            </ul>
+            <button class="buy" onclick="openLink('https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji','Tier 5')">Purchase Tier 5 (ELITE)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posts area (bottom) -->
+      <div class="card posts-area" style="margin-top:18px">
+        <h3 style="color:var(--gold);text-align:center;margin:0 0 12px">Community Chat</h3>
+
+        <div class="message-form">
+          <textarea id="messageInput" placeholder="Type your message here... (you may check 'Post as VIP' if you've purchased VIP)"></textarea>
+
+          <div class="message-row" style="justify-content:space-between">
+            <label class="vip-checkbox"><input id="vipCheck" type="checkbox" /> <span style="color:var(--muted);font-weight:700">Post as VIP</span></label>
+
+            <div style="display:flex;gap:8px">
+              <button onclick="sendMessage()">Send Message</button>
+              <button onclick="clearMessages()" title="Clear visible messages" style="background:#444;color:#fff;border-radius:10px;padding:10px 12px;border:0">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="posts" id="postsContainer" aria-live="polite" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT (sidebar) -->
+    <aside class="right-col">
+      <div class="card leaderboard">
+        <h3>🏆 Top Players</h3>
+        <ul class="leaderboard-list" id="leaderboardList">
+          <!-- sample items injected by JS if none in storage -->
+        </ul>
+        <small class="tiny">Leaderboard updates every session (demo)</small>
+      </div>
+
+      <div class="card download">
+        <h3>📥 Get the Game</h3>
+        <p>Click below to join the official group, grab the download and instructions.</p>
+        <a class="btn" href="https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji" target="_blank" rel="noopener">Get the Game / Downloads</a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Follow / social (bottom) -->
+  <div class="follow">
+    <a href="https://discord.gg/keMuhPRZ" target="_blank" rel="noopener">
+      <img src="https://cdn-icons-png.flaticon.com/512/2111/2111370.png" alt="Discord"><span style="color:var(--gold);font-weight:800">Discord</span>
+    </a>
+    <a href="https://chat.whatsapp.com/IfcH66ybgZsFqw1J0PN6Ji" target="_blank" rel="noopener">
+      <img src="https://cdn-icons-png.flaticon.com/512/124/124034.png" alt="WhatsApp"><span style="color:#25D366;font-weight:800">WhatsApp Group</span>
+    </a>
+    <a href="https://www.tiktok.com/@havencity_rp?_t=ZS-8zirYWh5EYM&_r=1" target="_blank" rel="noopener">
+      <img src="https://cdn-icons-png.flaticon.com/512/3046/3046120.png" alt="TikTok"><span style="color:#fff;font-weight:800">TikTok</span>
+    </a>
+  </div>
+
+  <small class="note">👉 Tip: Use the "Post as VIP" checkbox after you've paid. VIP posts show a golden glow and special tag.</small>
+
+</div>
+
+<script>
+/* ---------- Utilities ---------- */
+function openLink(url, tier){
+  // open the WhatsApp group and prefill a message if desired
+  const text = encodeURIComponent(`Hi! I want to purchase ${tier} for HavenCity VIP.`);
+  // Use chat.whatsapp link with prefill — for group invites, open group link directly:
+  // If you want prefilled message to owner number, use wa.me/NUMBER?text=...
+  // We will open the group invite (as requested)
+  window.open(url, '_blank');
+}
+
+/* ---------- Copy IP ---------- */
+function copyIP(){
+  const ip = document.getElementById('serverIP').innerText;
+  navigator.clipboard?.writeText(ip).then(()=> {
+    alert('Server IP copied: ' + ip);
+  }).catch(()=> {
+    prompt('Copy the server IP manually:', ip);
+  });
+}
+
+/* ---------- Animated counters (demo) ---------- */
+function animateCounter(el, end, duration=1400){
+  const start = 0;
+  const range = end - start;
+  let startTime = null;
+  function step(timestamp){
+    if(!startTime) startTime = timestamp;
+    const progress = Math.min((timestamp - startTime)/duration, 1);
+    el.innerText = Math.floor(start + (range * progress)).toLocaleString();
+    if(progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// demo target numbers (you can change or fetch dynamically)
+const demoPlayers = 124;
+const demoVips = 58;
+const demoMoney = 123456789;
+
+document.addEventListener('DOMContentLoaded', () => {
+  animateCounter(document.getElementById('playersCounter'), demoPlayers, 1200);
+  animateCounter(document.getElementById('vipsCounter'), demoVips, 1200);
+  animateCounter(document.getElementById('moneyCounter'), demoMoney, 1400);
+
+  // load leaderboard (try localStorage first)
+  loadLeaderboard();
+});
+
+/* ---------- Leaderboard (simple demo) ---------- */
+const defaultLeaderboard = [
+  {name:'Chairman_Sam', score:'₦520M'},
+  {name:'Maya_TheBoss', score:'₦410M'},
+  {name:'QuickJ', score:'₦360M'},
+  {name:'Nneka', score:'₦300M'},
+  {name:'Odogwu', score:'₦240M'}
+];
+
+function loadLeaderboard(){
+  const listEl = document.getElementById('leaderboardList');
+  listEl.innerHTML = '';
+  const data = JSON.parse(localStorage.getItem('hc_leaderboard') || 'null') || defaultLeaderboard;
+  data.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="place">#${i+1}</span><span class="name">${p.name}</span><span>${p.score}</span>`;
+    listEl.appendChild(li);
+  });
+}
+
+/* ---------- Chat / Posts ---------- */
+function sendMessage(){
+  const input = document.getElementById('messageInput');
+  const txt = input.value.trim();
+  if(!txt) return alert('Please type a message!');
+  const vip = document.getElementById('vipCheck').checked;
+
+  const container = document.getElementById('postsContainer');
+  const card = document.createElement('div');
+  card.className = 'post' + (vip ? ' vip-post' : '');
+
+  const metaLabel = vip ? '🌟 VIP Player' : 'Player';
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+  card.innerHTML = `<div class="meta"><div class="tag">${metaLabel}</div><div style="margin-left:auto;font-size:13px;color:var(--muted)">${timeStr}</div></div><p>${escapeHtml(txt)}</p>`;
+  container.appendChild(card);
+
+  // auto-scroll
+  setTimeout(()=> window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}),50);
+
+  // clear
+  input.value = '';
+  document.getElementById('vipCheck').checked = false;
+
+  // optionally increment demo VIPs counter if vip posted
+  if(vip){
+    incrementCounter('vipsCounter', 1);
+  }
+}
+
+/* small helper to animate/increment displayed counter */
+function incrementCounter(id, step){
+  const el = document.getElementById(id);
+  const current = Number(String(el.innerText).replace(/[,]/g,'')) || 0;
+  animateCounter(el, current + step, 600);
+}
+
+/* escape to avoid injection in demo */
+function escapeHtml(text){
+  return text.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+}
+
+function clearMessages(){
+  if(confirm('Clear visible messages?')){
+    document.getElementById('postsContainer').innerHTML = '';
+  }
+}
+
+/* ---------- Dark mode toggle ---------- */
+const modeBtn = document.getElementById('modeBtn');
+modeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark-mode');
+  modeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+});
+</script>
+</body>
+</html>
